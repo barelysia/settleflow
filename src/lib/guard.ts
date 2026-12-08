@@ -19,7 +19,7 @@ export type Guard = {
  * The returned bufferPct is added on top of the fair token amount so the merchant is not short when they swap out.
  */
 export function runGuard(m: MarketData, tradeUsd: number): Guard {
-  if (m.mint === USDC_MINT) return { verdict: 'safe', headline: 'Stablecoin — minimal depeg risk', reasons: ['USDC is the invoice settlement asset; minimal conversion or slippage risk.'], estImpactPct: 0, bufferPct: 0 };
+  if (m.mint === USDC_MINT) return { verdict: 'safe', headline: 'Stablecoin: minimal depeg risk', reasons: ['USDC is the invoice settlement asset; minimal conversion or slippage risk.'], estImpactPct: 0, bufferPct: 0 };
 
   const reasons: string[] = [];
   let score = 0; // 0 safe, 1 caution, 2 risky (max wins)
@@ -31,7 +31,7 @@ export function runGuard(m: MarketData, tradeUsd: number): Guard {
   const impact = liq && liq > 0 ? (tradeUsd / (liq / 2 + tradeUsd)) * 100 : null;
 
   if (estimated) reasons.push('Pool depth estimated from 24h volume (add a CoinGecko API key for exact on-chain liquidity).');
-  if (liq == null) bump(1, 'Pool liquidity unknown — exit price cannot be verified.');
+  if (liq == null) bump(1, 'Pool liquidity unknown: exit price cannot be verified.');
   else if (liq < 50_000) bump(2, `Very thin liquidity ($${fmt(liq)}).`);
   else if (liq < 500_000) bump(1, `Moderate liquidity ($${fmt(liq)}).`);
 
@@ -42,7 +42,7 @@ export function runGuard(m: MarketData, tradeUsd: number): Guard {
 
   const v = m.volume24hUsd;
   if (v != null && v < 50_000) bump(2, `Low 24h volume ($${fmt(v)}).`);
-  else if (v != null && v < 500_000) bump(1, `Lowish 24h volume ($${fmt(v)}).`);
+  else if (v != null && v < 500_000) bump(1, `Moderate 24h volume ($${fmt(v)}).`);
 
   const ch = m.change24hPct;
   if (ch != null && Math.abs(ch) > 25) bump(2, `Extreme 24h move (${ch.toFixed(1)}%).`);

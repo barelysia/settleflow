@@ -24,11 +24,15 @@ export default function ConfirmingView({ symbol }: { symbol: string }) {
         <svg viewBox="0 0 80 80" className="ring-spin absolute inset-0 h-24 w-24 opacity-60">
           <circle cx="40" cy="6" r="2.6" fill="#34d399" />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-2xl">⚡</span>
+        <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-emerald-300">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v18M5 10l7-7 7 7" />
+          </svg>
+        </span>
       </div>
       <div>
         <div key={step} className="anim-fade-up text-lg font-semibold">{STEPS[step]}</div>
-        <p className="mt-1 text-xs text-white/50">Settling your {symbol} payment. Please keep this tab open.</p>
+        <p className="mt-1 text-xs text-white/70">Settling your {symbol} payment. Keep this tab open.</p>
       </div>
       <div className="mx-auto h-1.5 w-48 overflow-hidden rounded-full bg-white/10"><div className="shimmer h-full w-full" /></div>
     </div>

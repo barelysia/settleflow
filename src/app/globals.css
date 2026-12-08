@@ -3,38 +3,35 @@
 @tailwind utilities;
 
 html { scroll-behavior: smooth; color-scheme: dark; }
-:focus-visible { outline: 2px solid #a994ff; outline-offset: 2px; border-radius: 8px; }
+body { background-color: #0b0c12; min-height: 100vh; }
+
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 8px; }
 
-body {
-  background-color: #080910;
-  background-image:
-    radial-gradient(900px 500px at 15% -10%, rgba(124, 92, 255, 0.22) 0%, transparent 65%),
-    radial-gradient(700px 450px at 88% 5%, rgba(16, 185, 129, 0.12) 0%, transparent 60%);
-  min-height: 100vh;
-}
+/* Keyboard focus: one ring for every control, 3:1+ against the dark surfaces */
+:focus-visible { outline: 2px solid #a994ff; outline-offset: 2px; border-radius: 8px; }
 
+/* Tailwind preflight resets buttons to the arrow cursor; restore the affordance once, here */
+button:not(:disabled), [role='button'], select, summary, label[for], a[href], input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled) { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+
+/* Motion is tied to a state change: quote swap, confirming, success. Nothing loops except loading indicators. */
 @keyframes sf-draw { to { stroke-dashoffset: 0; } }
 @keyframes sf-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes sf-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sf-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes sf-shimmer { to { background-position: -200% 0; } }
 @keyframes sf-spin { to { transform: rotate(360deg); } }
 @keyframes sf-ring-fill { from { stroke-dashoffset: 214; } to { stroke-dashoffset: 0; } }
-@keyframes sf-card-in { 0% { opacity: 0; transform: translateY(18px) scale(0.96); } 100% { opacity: 1; transform: none; } }
-@keyframes sf-glow {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25), 0 0 44px -10px rgba(52, 211, 153, 0.35); }
-  50% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 80px -8px rgba(52, 211, 153, 0.55); }
-}
+@keyframes sf-card-in { 0% { opacity: 0; transform: translateY(14px) scale(0.98); } 100% { opacity: 1; transform: none; } }
 
-.anim-fade-up { animation: sf-fade-up 0.35s ease-out both; }
+.anim-fade-up { animation: sf-fade-up 0.3s ease-out both; }
 .anim-pop { animation: sf-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-.anim-card-in { animation: sf-card-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, sf-glow 3.2s ease-in-out 0.6s infinite; }
+.anim-card-in { animation: sf-card-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .check-draw { stroke-dasharray: 34; stroke-dashoffset: 34; animation: sf-draw 0.55s ease-out 0.45s forwards; }
 .ring-fill { stroke-dasharray: 214; stroke-dashoffset: 214; animation: sf-ring-fill 2.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 .ring-spin { transform-origin: 50% 50%; animation: sf-spin 1.1s linear infinite; }
 .shimmer {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 70%);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0.05) 70%);
   background-size: 200% 100%;
   animation: sf-shimmer 1.3s linear infinite;
 }
@@ -42,22 +39,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-up, .anim-pop, .anim-card-in, .check-draw, .ring-fill, .ring-spin, .shimmer { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .check-draw { stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl border border-white/[0.09] bg-[#111320]/85 p-5 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.75)] backdrop-blur-xl;
-  }
-  .input {
-    @apply w-full rounded-xl border border-white/10 bg-[#080912]/80 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25;
-  }
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#8b6eff] to-[#6a48f5] px-4 py-3 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(124,92,255,0.7)] transition hover:brightness-110 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-45;
-  }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white/90 transition hover:bg-white/[0.09] disabled:pointer-events-none disabled:opacity-45;
-  }
-  .label {
-    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-white/50;
-  }
+  .card { @apply rounded-xl border border-white/[0.12] bg-[#12141f] p-4 sm:p-5; }
+  .input { @apply min-h-11 w-full rounded-lg border border-white/40 bg-[#0b0c12] px-3.5 py-2.5 text-sm text-white placeholder:text-white/55 transition focus:border-[#a994ff]; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/35 px-4 py-2.5 text-sm font-medium text-white/90 transition hover:bg-white/[0.08] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50; }
+  .label { @apply mb-1.5 block text-xs font-medium text-white/75; }
 }

@@ -35,7 +35,7 @@ export function invoiceRef(data: string) {
 export const SAMPLE_INVOICE: Invoice = {
   c: 'USD',
   a: 250,
-  d: 'Logo design — final files',
+  d: 'Brand identity, final deliverables',
   w: '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin',
   n: 'Aria Studio',
   t: 1765000000000,

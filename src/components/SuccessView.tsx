@@ -38,12 +38,12 @@ export default function SuccessView({ invoice, quote, refCode, paidAt, onBack }:
               <path d="M5 12.5l4.5 4.5L19 7.5" className="check-draw" />
             </svg>
           </div>
-          <div className="inline-flex rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-300">Simulated payment confirmed</div>
+          <div className="inline-flex rounded-md bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-300">Simulated payment confirmed</div>
           <h2 className="text-2xl font-bold">Payment received</h2>
-          <p className="text-sm text-white/60">{amountText} {quote.token.symbol} settled for {invoice.n || 'merchant'}.</p>
+          <p className="text-sm text-white/75">{amountText} {quote.token.symbol} settled for {invoice.n || 'merchant'}.</p>
         </div>
 
-        <div className="divide-y divide-white/[0.07] rounded-xl border border-white/[0.08] bg-black/30 text-sm">
+        <div className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.1] bg-black/30 text-sm">
           <Row k="Invoice ref" v={refCode} mono />
           <Row k="Recipient" v={shortWallet} mono />
           <Row k="Billed" v={`${invoice.a.toLocaleString('en-US')} ${invoice.c}`} />
@@ -53,10 +53,12 @@ export default function SuccessView({ invoice, quote, refCode, paidAt, onBack }:
         </div>
 
         <button type="button" className="btn w-full" onClick={pdf} disabled={busy}>
-          {busy ? 'Preparing PDF…' : '⬇ Download PDF Receipt'}
+          {busy ? 'Preparing PDF…' : 'Download PDF receipt'}
         </button>
-        <div className="flex items-center justify-center text-xs text-white/45">
-          <button type="button" className="underline transition hover:text-white" onClick={onBack}>← Back to checkout</button>
+        <div className="flex items-center justify-center">
+          <button type="button" className="inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-medium text-white/75 underline underline-offset-4 transition hover:text-white" onClick={onBack}>
+            Back to checkout
+          </button>
         </div>
       </div>
     </>
@@ -65,8 +67,8 @@ export default function SuccessView({ invoice, quote, refCode, paidAt, onBack }:
 
 function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
-    <div className="flex items-center justify-between px-3.5 py-2.5">
-      <span className="text-white/50">{k}</span>
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+      <span className="text-white/65">{k}</span>
       <span className={`font-medium text-white ${mono ? 'font-[family-name:var(--font-mono)] text-xs' : ''}`}>{v}</span>
     </div>
   );
