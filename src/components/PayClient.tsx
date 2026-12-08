@@ -36,6 +36,13 @@ const STYLE = {
 
 const LOCK_SECONDS = 300;
 
+// Real micro-caps found via CoinGecko's Solana new/trending pools - used to demo the guard saying "High risk".
+const RISKY_EXAMPLES = [
+  { symbol: 'SANTAHAT', mint: '4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru', note: 'extreme pump, thin pool' },
+  { symbol: 'dole', mint: 'G376VR3Z7ByKm4hgmMeknnYMDdM2ZWbMykW1J1G8pump', note: '~$2K liquidity' },
+  { symbol: 'CLAUDIA', mint: '2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM', note: 'volatile' },
+];
+
 export default function PayClient({ data, invoice, demo }: { data: string; invoice: Invoice; demo: boolean }) {
   const [mint, setMint] = useState(PRESET_TOKENS[1].mint);
   const [query, setQuery] = useState('');
@@ -270,6 +277,19 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
                   </button>
                 )}
               </div>
+
+              {demo && (
+                <div className="rounded-xl border border-red-400/25 bg-red-400/[0.05] p-3">
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-red-300/80">Stress-test the guard (live micro-caps)</div>
+                  <div className="flex flex-wrap gap-2">
+                    {RISKY_EXAMPLES.map((x) => (
+                      <button key={x.mint} type="button" onClick={() => { setMint(x.mint); setQuery(''); setHits([]); }} className={`rounded-lg border px-2.5 py-1.5 text-left text-xs transition hover:-translate-y-0.5 active:scale-95 ${mint === x.mint ? 'border-red-400/60 bg-red-400/15' : 'border-white/12 bg-black/20 hover:border-red-400/40'}`}>
+                        <span className="font-semibold text-white">{x.symbol}</span> <span className="text-white/50">{x.note}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {searching && <div className="text-xs text-white/45">Searching CoinGecko Solana pools…</div>}
 
