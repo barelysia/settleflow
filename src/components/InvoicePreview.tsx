@@ -22,7 +22,8 @@ export default function InvoicePreview({ name, fiat, amount, desc, wallet, ready
         <div>
           <div className="truncate text-sm text-white/70">{desc || 'What the invoice is for'}</div>
           <div key={`${fiat}-${validAmt ? amt : 0}`} className="anim-fade-up mt-1 text-3xl font-bold tabular-nums tracking-tight">
-            {validAmt ? amt.toLocaleString('en-US') : '0'} <span className="text-white/60">{fiat}</span>
+            {validAmt ? amt.toLocaleString('en-US') : '0'}
+            <span className="ml-1.5 text-white/60">{fiat}</span>
           </div>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-white/[0.12] pt-3 text-xs text-white/70">

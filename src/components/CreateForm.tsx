@@ -86,8 +86,8 @@ export default function CreateForm() {
       </div>
   ) : (
 
-    <form onSubmit={submit} className="card space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-3.5">
+    <form onSubmit={submit} className="card space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-3">
         <div>
           <h2 className="text-base font-semibold">Create payment invoice</h2>
           <p className="text-xs text-white/65">Bill in fiat; your client pays in the Solana token they hold.</p>
@@ -141,7 +141,7 @@ export default function CreateForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="desc">What is it for?</label>
-          <input id="desc" className="input" maxLength={140} placeholder="e.g. Brand identity, final deliverables" value={d} onChange={(e) => setD(e.target.value)} />
+          <input id="desc" className="input" maxLength={140} placeholder="e.g. Website redesign, milestone 1" value={d} onChange={(e) => setD(e.target.value)} />
         </div>
         <div>
           <label className="label" htmlFor="nm">Your / studio name</label>

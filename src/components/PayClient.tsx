@@ -21,9 +21,9 @@ const LOCK_SECONDS = 300;
 
 // Real micro-caps found via CoinGecko's Solana new/trending pools - used to demo the guard saying "High risk".
 const RISKY_EXAMPLES = [
-  { symbol: 'SANTAHAT', mint: '4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru', note: 'extreme pump, thin pool' },
-  { symbol: 'dole', mint: 'G376VR3Z7ByKm4hgmMeknnYMDdM2ZWbMykW1J1G8pump', note: '~$2K liquidity' },
-  { symbol: 'CLAUDIA', mint: '2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM', note: 'volatile' },
+  { symbol: 'SANTAHAT', mint: '4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru', note: 'micro-cap thin pool' },
+  { symbol: 'DOLE', mint: 'G376VR3Z7ByKm4hgmMeknnYMDdM2ZWbMykW1J1G8pump', note: 'low liquidity' },
+  { symbol: 'CLAUDIA', mint: '2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM', note: 'volatile micro-cap' },
 ];
 
 export default function PayClient({ data, invoice, demo }: { data: string; invoice: Invoice; demo: boolean }) {
@@ -36,6 +36,7 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
   const [loading, setLoading] = useState(false);
   const [qr, setQr] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [exitingConfirm, setExitingConfirm] = useState(false);
   const [paid, setPaid] = useState(false);
   const [ack, setAck] = useState(false);
   const [walletCopied, setWalletCopied] = useState(false);
@@ -44,6 +45,13 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
   const [refreshTick, setRefreshTick] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(LOCK_SECONDS);
   const lastSearchRef = useRef('');
+  const simTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      simTimersRef.current.forEach(clearTimeout);
+    };
+  }, []);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -137,24 +145,32 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
 
   function handleSimulate() {
     if (blocked || confirming) return;
+    simTimersRef.current.forEach(clearTimeout);
+    simTimersRef.current = [];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setExitingConfirm(false);
     setConfirming(true);
-    setTimeout(() => {
-      setPaidAt(new Date());
-      setConfirming(false);
-      setPaid(true);
-    }, 2400);
+    simTimersRef.current.push(
+      setTimeout(() => setExitingConfirm(true), 2240),
+      setTimeout(() => {
+        setPaidAt(new Date());
+        setExitingConfirm(false);
+        setConfirming(false);
+        setPaid(true);
+      }, reduced ? 2260 : 2420)
+    );
   }
 
-  if (confirming && quote) return <ConfirmingView symbol={quote.token.symbol} />;
+  if (confirming && quote) return <ConfirmingView symbol={quote.token.symbol} exiting={exitingConfirm} />;
 
   if (paid && quote) {
     return <SuccessView invoice={invoice} quote={quote} refCode={refCode} paidAt={paidAt} onBack={() => setPaid(false)} />;
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <h1 className="sr-only">Pay invoice {refCode}</h1>
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-white/[0.02] px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-white/[0.02] px-4 py-2 text-xs">
         <div className="flex items-center gap-2 text-white/85">
           <StepPill n="1" label="Token" active done={!!quote} />
           <span aria-hidden className="text-white/60">/</span>
@@ -164,8 +180,8 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
         </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-7">
           <div className="card space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.1] pb-3.5">
               <div className="flex items-center gap-2.5">
@@ -194,14 +210,15 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
               <div>
                 <div className="text-xs text-white/65">{invoice.d || 'Invoice payment'}</div>
                 <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight md:text-4xl">
-                  {invoice.a.toLocaleString('en-US')} <span className="text-white/65">{invoice.c}</span>
+                  {invoice.a.toLocaleString('en-US')}
+                  <span className="ml-1.5 text-white/65">{invoice.c}</span>
                 </div>
               </div>
               {quote && (
-                <div className="text-right text-xs text-white/70">
+                <div className="text-right text-xs text-white/75">
                   <div>≈ ${quote.invoice.usdValue.toFixed(2)} USD</div>
                   <div className="text-emerald-300">
-                    {quote.guard.bufferPct > 0 ? `+${quote.guard.bufferPct}% slippage shield` : '0% conversion buffer'}
+                    {quote.guard.bufferPct > 0 ? `+${quote.guard.bufferPct}% slippage shield` : '0% slippage shield'}
                   </div>
                 </div>
               )}
@@ -214,7 +231,7 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
               <span className="text-xs text-white/65">Checked live against CoinGecko</span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {PRESET_TOKENS.map((t) => {
                 const active = mint === t.mint;
                 return (
@@ -227,12 +244,12 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
                       setQuery('');
                       setHits([]);
                     }}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition duration-150 active:scale-[0.98] ${
+                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition duration-150 active:scale-[0.98] sm:gap-2 sm:px-3 sm:text-sm ${
                       active ? 'border-[#a994ff] bg-brand/30 text-white' : 'border-white/35 bg-white/[0.03] text-white/85 hover:border-white/60 hover:bg-white/[0.08]'
                     }`}
                   >
                     <TokenAvatar symbol={t.symbol} src={t.logo} />
-                    {t.symbol}
+                    <span className="whitespace-nowrap">{t.symbol}</span>
                   </button>
                 );
               })}
@@ -303,7 +320,7 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
               {demo && (
                 <div className="rounded-lg border border-red-400/40 bg-red-400/[0.06] p-3">
                   <div className="mb-2 text-xs font-semibold text-red-300">Try a high-risk token (live micro-caps from CoinGecko)</div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {RISKY_EXAMPLES.map((x) => (
                       <button
                         key={x.mint}
@@ -313,8 +330,8 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
                           mint === x.mint ? 'border-red-300 bg-red-400/20' : 'border-white/35 bg-black/25 hover:border-red-300/80'
                         }`}
                       >
-                        <span className="font-semibold text-white">{x.symbol}</span>{' '}
-                        <span className="text-white/70">{x.note}</span>
+                        <div className="font-semibold text-white">{x.symbol}</div>
+                        <div className="truncate text-[11px] text-white/70">{x.note}</div>
                       </button>
                     ))}
                   </div>
@@ -398,8 +415,8 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
               <div className="rounded-xl border border-white/[0.1] bg-black/35 p-4 text-center">
                 <div className="text-xs text-white/65">Total to send</div>
                 <div className="mt-1 break-words text-3xl font-bold tabular-nums tracking-tight">
-                  {formatDisplayAmount(quote.tokenAmount, quote.token.decimals)}{' '}
-                  <span className="text-lg font-semibold text-white/75">{quote.token.symbol}</span>
+                  {formatDisplayAmount(quote.tokenAmount, quote.token.decimals)}
+                  <span className="ml-1.5 text-lg font-semibold text-white/75">{quote.token.symbol}</span>
                 </div>
                 <div className="mt-1.5 text-xs text-white/65">
                   1 {quote.token.symbol} ={' '}
@@ -455,7 +472,7 @@ export default function PayClient({ data, invoice, demo }: { data: string; invoi
               {demo && (
                 <button
                   type="button"
-                  className="min-h-11 w-full rounded-lg border border-emerald-400/50 bg-emerald-400/10 px-4 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:opacity-50"
+                  className="min-h-11 w-full rounded-lg border border-emerald-400/50 bg-emerald-400/10 px-4 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:border-white/20 disabled:bg-white/[0.04] disabled:text-white/40"
                   disabled={blocked || confirming}
                   onClick={handleSimulate}
                 >

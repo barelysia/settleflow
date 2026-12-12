@@ -27,8 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <HeaderNav />
           </div>
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-6 sm:px-5 md:py-10">{children}</main>
-        <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 border-t border-white/[0.1] px-4 py-6 text-xs text-white/65 sm:px-5">
+        <main className="mx-auto max-w-5xl px-4 py-5 sm:px-5 md:py-7">{children}</main>
+        <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 border-t border-white/[0.1] px-4 py-5 text-xs text-white/75 sm:px-5">
           <span>SettleFlow, built on Solana Pay</span>
           <span>FX rates and market depth from the CoinGecko API</span>
         </footer>
